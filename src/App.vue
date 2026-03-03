@@ -1,7 +1,7 @@
 <script setup>
-import HelloWorld from './components/HelloWorld.vue'
+import ListeMedicament from './components/ListeMedicament.vue'
 </script>
 
 <template>
-  <HelloWorld />
+  <ListeMedicament />
 </template>
