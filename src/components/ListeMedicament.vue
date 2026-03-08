@@ -1,23 +1,34 @@
+<!--gerer et afficher la liste des medicaments-->
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue'
 import FormMedicament from './FormMedicament.vue'
 import MedicamentItem from './MedicamentItem.vue'
 
+//tableau 
 const medicaments = ref([])
+// vide
 const recherche = ref('')
 const selectedCategorieUrl = ref('')
+// caché au debut
 const showAddForm = ref(false)
 
-
+// Computed: surveille la liste et la barre de recherche
 const medicamentsFiltres = computed(() => {
-  return medicaments.value.filter(med => 
+  console.log (recherche.value)
+  // filtre liste medicament
+  const listeFiltree = medicaments.value.filter(med => 
+  // si value correspond a recherche
     med.nom.toLowerCase().includes(recherche.value.toLowerCase())
   )
+
+  // tri par ordre alphabétique
+  return listeFiltree.sort((a, b) => a.nom.localeCompare(b.nom))
 })
 
+// charge les medicaments depuis l'api
 const chargerMedicaments = () => {
-  // L'URL est soit la catégorie sélectionnée, soit l'URL de base pour tous les médicaments
-  const url = selectedCategorieUrl.value || "https://springajax.herokuapp.com/api/medicaments"
+  // L'URL api backend
+  const url = selectedCategorieUrl.value || "https://mini-projet-69jp.onrender.com/api/medicaments?size=200"
 
   fetch(url)
     .then((response) => response.json())
@@ -25,27 +36,30 @@ const chargerMedicaments = () => {
       console.log(dataJSON)
       
       if (dataJSON._embedded && dataJSON._embedded.medicaments) {
+        //embedded ds api backend
         medicaments.value = dataJSON._embedded.medicaments
       } else {
-        medicaments.value = [] // Vide la liste s'il n'y a pas de médicaments dans cette catégorie
+        medicaments.value = [] // vide si ya pas
       }
     })
     .catch((error) => console.log(error))
 }
-
+//surveille si change url
 watch(selectedCategorieUrl, () => {
   chargerMedicaments()
 })
-
+//affiche
 onMounted(() => {
   chargerMedicaments()
 })
 
+//ajoute un medicament et si correct il recharge la liste
 const ajouterMedicament = (medicament) => {
-  const url = "https://springajax.herokuapp.com/api/medicaments"
+  const url = "https://mini-projet-69jp.onrender.com/api/medicaments"
   const fetchOptions = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    // en JSON
     body: JSON.stringify({
       nom: medicament.nom,
       unitesEnStock: medicament.uniteEnStock,
@@ -56,7 +70,9 @@ const ajouterMedicament = (medicament) => {
       fournisseur: 1,
       unitesCommandees: 0,
       niveauDeReappro: 10,
-      indisponible: false
+      indisponible: false,
+      // La catégorie est maintenant choisie dynamiquement par l'utilisateur dans le select !
+      categorie: medicament.categorieURL
     })
   }
 
@@ -65,16 +81,17 @@ const ajouterMedicament = (medicament) => {
     .then((dataJSON) => {
       console.log("Médicament ajouté :", dataJSON)
       chargerMedicaments() 
-      showAddForm.value = false // Cache le formulaire après l'ajout
+      showAddForm.value = false // Cache le formulaire 
     })
     .catch((error) => console.log(error))
 }
-
+// ajoute +1
 const ajouterUnite = (med) => {
-  // L'URL exacte de l'entité est fournie par Spring Data REST via les hypermédias (_links)
+  console.log(med.nom)
+  // adresse exacte de l'entituy
   const url = med._links.self.href
   
-  // On prépare l'objet avec la quantité incrémentée
+  // On prépare l'objet avec la qntité donnée
   const medMisAJour = { ...med, unitesEnStock: med.unitesEnStock + 1 }
 
   const fetchOptions = {
@@ -92,12 +109,15 @@ const ajouterUnite = (med) => {
     .catch((error) => console.log(error))
 }
 
-
+// retire -1
 const retirerUnite = (med) => {
-  // L'URL exacte de l'entité est fournie par Spring Data REST via les hypermédias (_links)
+  console.log(med.nom)
+  // si on l'a plus on peut plus le vendre
+  if (med.unitesEnStock <= 0) return;
+ 
   const url = med._links.self.href
   
-  // On prépare l'objet avec la quantité incrémentée
+  
   const medMisAJour = { ...med, unitesEnStock: med.unitesEnStock - 1 }
 
   const fetchOptions = {
@@ -136,6 +156,11 @@ function modifierMedicament(medMisAJour) {
 }
 
 function handlerDelete(med) {
+  // on delande confirmation
+  if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce médicament ?")) {
+    return; // si l'utilisateur clique sur annuler on arrête tout
+  }
+
   const url = med._links.self.href
 
   const fetchOptions = {
@@ -153,11 +178,14 @@ function handlerDelete(med) {
     })
     .catch((error) => console.log(error))
 }
+
+
 </script>
+
 
 <template>
   <div>
-    <!-- Section Filtres et Recherche (encadrée) -->
+    <!-- PARTIE Filtres et Recherche -->
     <div style="margin-bottom: 25px; padding: 20px; border-radius: 8px; background-color: #ffffff; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid #e1e8ed;">
       <h3 style="margin-top: 0; color: #2c3e50; font-size: 1.1em; margin-bottom: 15px;"> Rechercher </h3>
       <div style="display: flex; gap: 15px; flex-wrap: wrap;">
@@ -170,25 +198,25 @@ function handlerDelete(med) {
         
         <select v-model="selectedCategorieUrl" style="flex: 1; padding: 10px; min-width: 200px; border: 1px solid #ccc; border-radius: 6px; font-size: 1em; background-color: white;">
           <option value="">Toutes les catégories</option>
-          <option value="https://springajax.herokuapp.com/api/categories/1/medicaments">Antalgiques et Antipyrétiques</option>
-          <option value="https://springajax.herokuapp.com/api/categories/2/medicaments">Anti-inflammatoires</option>
-          <option value="https://springajax.herokuapp.com/api/categories/3/medicaments">Antibiotiques</option>
-          <option value="https://springajax.herokuapp.com/api/categories/4/medicaments">Antihypertenseurs</option>
-          <option value="https://springajax.herokuapp.com/api/categories/5/medicaments">Antidiabétiques</option>
-          <option value="https://springajax.herokuapp.com/api/categories/6/medicaments">Antihistaminiques</option>
-          <option value="https://springajax.herokuapp.com/api/categories/7/medicaments">Vitamines et Compléments</option>
-          <option value="https://springajax.herokuapp.com/api/categories/8/medicaments">Médicaments Cardiovasculaires</option>
-          <option value="https://springajax.herokuapp.com/api/categories/9/medicaments">Médicaments Gastro-intestinaux</option>
-          <option value="https://springajax.herokuapp.com/api/categories/10/medicaments">Médicaments Respiratoires</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/1/medicaments">Antalgiques et Antipyrétiques</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/2/medicaments">Anti-inflammatoires</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/3/medicaments">Antibiotiques</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/4/medicaments">Antihypertenseurs</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/5/medicaments">Antidiabétiques</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/6/medicaments">Antihistaminiques</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/7/medicaments">Vitamines et Compléments</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/8/medicaments">Médicaments Cardiovasculaires</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/9/medicaments">Médicaments Gastro-intestinaux</option>
+          <option value="https://mini-projet-69jp.onrender.com/api/categories/10/medicaments">Médicaments Respiratoires</option>
         </select>
       </div>
     </div>
 
-    <!-- Section Liste des médicaments (encadrée) -->
+    <!-- PARTIE Liste des médicaments -->
     <div style="padding: 20px; border-radius: 8px; background-color: #ffffff; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid #e1e8ed;">
       <h3 style="margin-top: 0; color: #2c3e50; font-size: 1.1em; margin-bottom: 15px;"> Résultats</h3>
       
-      <ul v-if="recherche || selectedCategorieUrl" style="max-height: 500px; overflow-y: auto; padding-right: 10px; list-style-type: none; padding-left: 0;">
+      <ul style="max-height: 500px; overflow-y: auto; padding-right: 10px; list-style-type: none; padding-left: 0;">
         <MedicamentItem
           v-for="med in medicamentsFiltres"
           :key="med.reference"
@@ -199,15 +227,11 @@ function handlerDelete(med) {
           @delete="handlerDelete"
         />
         
-        <!-- Message si aucun résultat trouvé -->
+        <!-- Message si aucun médicament trouvé -->
         <li v-if="medicamentsFiltres.length === 0" style="text-align: center; color: #94a3b8; padding: 20px;">
-          Aucun médicament trouvé pour cette recherche.
+          Aucun médicament trouvé à ce nom.
         </li>
       </ul>
-
-      <div v-else style="text-align: center; color: #94a3b8; padding: 30px;">
-        
-      </div>
     </div>
     
     <div style="margin-top: 40px; text-align: center;">

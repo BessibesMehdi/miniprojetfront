@@ -3,12 +3,13 @@ import ListeMedicament from './components/ListeMedicament.vue'
 </script>
 
 <template>
-  <div class="app-container">
-    <header class="header">
+  <div class="page-de-garde">
+    <header class="haut">
       <h1>Bienvenue dans votre pharmacie</h1>
     </header>
     <main>
-      <ListeMedicament />
+      <ListeMedicament>
+      </ListeMedicament>
     </main>
   </div>
 </template>
@@ -16,15 +17,15 @@ import ListeMedicament from './components/ListeMedicament.vue'
 <style>
 body {
   margin: 0;
-  /* Dégradé avec beaucoup plus de contraste : d'un vert très sombre à un vert très très clair/blanc cassé */
+  /* Dégradé */
   background: linear-gradient(135deg, #1b3a26 0%, #e8f5e9 100%);
   background-attachment: fixed;
-  color: #2c3e50; /* Couleur du texte par défaut */
+  color: #2c3e50; 
 }
 </style>
 
 <style scoped>
-.app-container {
+.page-de-garde {
   max-width: 1000px;
   margin: 0 auto;
   padding: 40px 20px;
@@ -32,12 +33,12 @@ body {
   min-height: 100vh;
 }
 
-.header {
+.haut {
   text-align: center;
   margin-bottom: 30px;
 }
 
-.header h1 {
+.haut h1 {
   color: #151d1d;
   margin: 0;
   background-color: #ffffff;
