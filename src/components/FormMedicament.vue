@@ -18,7 +18,7 @@ defineEmits(['eventAdd', 'eventDelete'])
     <input v-model="nom" type="text" placeholder="Nom du médicament"  />
     <input v-model="uniteEnStock" type="number" placeholder="Quantité en stock" min="0"  />
     <input v-model="quantiteParUnite" type="text" placeholder="Forme (ex: Boîte de 30)" />
-    <!--liste des caté si on veut ajouter un mdc ds la BDD-->
+    <!--liste des catégories si on veut ajouter un mdc ds la BDD-->
     <select v-model="categorieURL" style="padding: 5px; border-radius: 5px; border: 1px solid #ccc;" >
       <option value="https://mini-projet-69jp.onrender.com/api/categories/1">Antalgiques et Antipyrétiques</option>
       <option value="https://mini-projet-69jp.onrender.com/api/categories/2">Anti-inflammatoires</option>

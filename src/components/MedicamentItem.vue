@@ -8,7 +8,7 @@ const propriete = defineProps({
     required: true
   }
 })
-//envoie msg a Listemedicament.vue pr quil fasse le fetch de ce qu'il y a jyste en bas
+//envoie msg a Listemedicament.vue pr quil fasse le fetch de ce qu'il y a juste en bas
 const emit = defineEmits(['addUnite', 'removeUnite', 'delete', 'update'])
 // mode Modifier false ça reste normal true ça met le mode modif
 const modeModifier = ref(false)
@@ -31,9 +31,8 @@ const sauvegarder = () => {
     en bas le stock et le type de contenant -->
 
   <li class="medicament-case">
-
-    <!--si ya pas modeModifier affiche-->
-  <!-- div v-if et div v-else doivent jms etre séparer sinn erreur console-->
+    <!-- div v-if et div v-else doivent jms etre séparer sinn erreur console-->
+    <!--si il n'y a pas modeModifier affiche :-->
     <div v-if="!modeModifier" style="display: flex; align-items: center; gap: 15px;">
       <!-- Affichage de l'image si elle existe -->
       <img v-if="propriete.medicament.imageURL" :src="propriete.medicament.imageURL" alt="Photo" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;" />
@@ -42,7 +41,7 @@ const sauvegarder = () => {
         <strong>{{ propriete.medicament.nom }}</strong> <br>Stock : {{ propriete.medicament.unitesEnStock }} ({{ propriete.medicament.quantiteParUnite }})
       </div>
 
-      <!--supprimer en rouge avec esthétique pcq sinn c comme les sites de 1990-->
+      <!--supprimer en rouge avec esthétique pcq sinon cela ressemble aux anciens sites de 1990-->
       <button v-on:click="$emit('addUnite', propriete.medicament)">Livraison</button>
       <button v-on:click="$emit('removeUnite', propriete.medicament)">Vente</button>
       <button v-on:click="modeModifier = true">Modifier</button>
@@ -50,7 +49,7 @@ const sauvegarder = () => {
     </div>
 
     <div v-else style="background-color: #ffffff; padding: 10px; margin-top: 5px;">
-      <!--si ya modeModifier affiche-->
+      <!--si la fonction modeModifier est activée ,affiche:-->
       <input v-model="medModifie.nom" type="text" placeholder="Nom" required/>
       <input v-model="medModifie.unitesEnStock" type="number" placeholder="Stock" min="0" required/>
       <input v-model="medModifie.quantiteParUnite" type="text" placeholder="Forme" required/>

@@ -17,7 +17,7 @@ const medicamentsFiltres = computed(() => {
   console.log (recherche.value)
   // filtre liste medicament
   const listeFiltree = medicaments.value.filter(med => 
-  // si value correspond a recherche
+  // si value correspond a la recherche
     med.nom.toLowerCase().includes(recherche.value.toLowerCase())
   )
 
@@ -36,10 +36,10 @@ const chargerMedicaments = () => {
       console.log(dataJSON)
       
       if (dataJSON._embedded && dataJSON._embedded.medicaments) {
-        //embedded ds api backend
+        //embedded dans api backend
         medicaments.value = dataJSON._embedded.medicaments
       } else {
-        medicaments.value = [] // vide si ya pas
+        medicaments.value = [] // vide si il n'y a pas
       }
     })
     .catch((error) => console.log(error))
@@ -88,10 +88,10 @@ const ajouterMedicament = (medicament) => {
 // ajoute +1
 const ajouterUnite = (med) => {
   console.log(med.nom)
-  // adresse exacte de l'entituy
+  // adresse exacte de l'entité
   const url = med._links.self.href
   
-  // On prépare l'objet avec la qntité donnée
+  // On prépare l'objet avec la quantité donnée
   const medMisAJour = { ...med, unitesEnStock: med.unitesEnStock + 1 }
 
   const fetchOptions = {
@@ -156,7 +156,7 @@ function modifierMedicament(medMisAJour) {
 }
 
 function handlerDelete(med) {
-  // on delande confirmation
+  // on demande confirmation
   if (!window.confirm("Êtes-vous sûr de vouloir supprimer ce médicament ?")) {
     return; // si l'utilisateur clique sur annuler on arrête tout
   }
